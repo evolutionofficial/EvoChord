@@ -158,7 +158,7 @@ test('Globe: nothing usable on the clipboard keeps the question open and says so
   /* clipboard refused -> paste box */
   await p.evaluate(()=>{navigator.clipboard.readText=()=>Promise.reject(new Error('denied'))});
   await p.click('#csheet .wlok');await p.waitForTimeout(300);
-  eq(await p.evaluate(()=>[$('#csheet h3').textContent,!!$('#csheet .wlta')]),['Paste the lyrics',true],'paste box');
+  eq(await p.evaluate(()=>[$('#csheet h3').textContent,!!$('#csheet .wlta')]),['Copied the link?',true],'paste box (EvoChord: the same sheet always has the box)');
   await p.fill('#csheet .wlta','Baris satu lirik\nBaris dua lirik');await p.click('#csheet .wlok');await p.waitForTimeout(400);
   eq(await p.evaluate(()=>[isTemp(cur),cur.lyrics]),[true,'Baris satu lirik\nBaris dua lirik'],'pasted lyrics shown');await t.close()});
 test('Globe: empty search box does nothing',async()=>{

@@ -8,6 +8,7 @@
 
 import { normalizeChordtelaUrl, parseChordtelaHtml, describeHtml } from '../src/core/chordsheet.js';
 import { normalizeUgUrl, parseUgHtml, describeUgHtml } from '../src/core/ugsheet.js';
+import { findChordLink, isShortHost } from '../src/core/links.js';
 
 const CACHE_SECONDS = 86400;
 // Bump when the chord-sheet reader changes, so cached imports are read again with the new rules.
@@ -83,6 +84,28 @@ export async function importUg(pageUrl, { fetchImpl = fetch, cache = null } = {}
   return res;
 }
 
+// Short links (share.google, goo.gl, bit.ly …): GET /api/resolve?url=… follows the redirects (at most 5, only from
+// short-link hosts) and answers { site, url } of the Chordtela / Ultimate Guitar page it leads to.
+export async function resolveShort(link, { fetchImpl = fetch } = {}) {
+  let u;
+  try { u = new URL(String(link || '')); } catch { return json(400, { error: 'bad_url' }); }
+  if (!isShortHost(u.hostname)) return json(400, { error: 'bad_url' });
+  for (let i = 0; i < 5; i++) {
+    const hit = findChordLink(u.toString());
+    if (hit && hit.url) return json(200, hit);
+    if (!isShortHost(u.hostname) && i > 0) break;
+    let res;
+    try { res = await fetchImpl(u.toString(), { redirect: 'manual', headers: { 'user-agent': UA, accept: 'text/html' } }); }
+    catch { return json(502, { error: 'unreachable' }); }
+    const loc = res.headers.get('location');
+    if (res.status >= 300 && res.status < 400 && loc) { u = new URL(loc, u); continue; }
+    const found = findChordLink(await res.text().catch(() => ''));
+    return found && found.url ? json(200, found) : json(404, { error: 'not_found' });
+  }
+  const last = findChordLink(u.toString());
+  return last && last.url ? json(200, last) : json(404, { error: 'not_found' });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -91,6 +114,7 @@ export default {
       const cache = typeof caches !== 'undefined' ? caches.default : null;
       return importChordtela(url.searchParams.get('url') || '', { cache });
     }
+    if (url.pathname === '/api/resolve') return resolveShort(url.searchParams.get('url') || '');
     if (url.pathname === '/api/ug') {
       if (request.method !== 'GET') return json(405, { error: 'method' });
       const cache = typeof caches !== 'undefined' ? caches.default : null;
