@@ -7,3 +7,4 @@ export * as remap from './remap.js';
 export * as lineedit from './lineedit.js';
 export * as layer from './layer.js';
 export * as smart from './smart.js';
+export * as ug from './ugsheet.js';

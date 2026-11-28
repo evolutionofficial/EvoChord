@@ -106,4 +106,31 @@ module.exports = ({ test, assert, eq, open }) => {
     eq((await row())[0], 'D . . . |', 'transposed');
     eq(t.errors, [], 'no page errors'); await t.close();
   });
+  test('Chord search: an Ultimate Guitar link opens the same way (server /api/ug); a refusal asks for the text; pasted UG markup is read', async () => {
+    const t = await open(), p = t.page; const hits = [];
+    await t.ctx.route('**/api/ug**', async (r) => { hits.push(decodeURIComponent(r.request().url()));
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ title: 'Lagu UG', artist: 'Evo Band', key: 'G', capo: 2,
+        lyrics: '[Verse 1]\npagi datang perlahan', chords: [{ l: 1, c: 0, n: 'G' }, { l: 1, c: 12, n: 'D/F#' }], versions: [], main: 0,
+        source: { site: 'ultimate-guitar', url: 'https://tabs.ultimate-guitar.com/tab/evo-band/lagu-ug-chords-123' } }) }); });
+    await p.evaluate(() => chordIn('cek ini https://tabs.ultimate-guitar.com/tab/Evo-Band/lagu-ug-chords-123?app=1', 'x'));
+    await p.waitForTimeout(600);
+    eq(hits.length, 1, 'asked /api/ug once'); assert(hits[0].includes('url=https://tabs.ultimate-guitar.com/tab/evo-band/lagu-ug-chords-123'), 'normalised: ' + hits[0]);
+    eq(await p.evaluate(() => [isTemp(cur), cur.title, cur.src, cur.capo, cur.chords.map((c) => c.n).join(' ')]), [true, 'Lagu UG', 'ug', 2, 'G D/F#'], 'temporary song');
+    await t.ctx.unroute('**/api/ug**');
+    await t.ctx.route('**/api/ug**', (r) => r.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"blocked"}' }));
+    await p.evaluate(() => { show('list'); });
+    await p.evaluate(() => chordIn('https://tabs.ultimate-guitar.com/tab/x/y-chords-9', 'x')); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => [$('#note').textContent.includes('Ultimate Guitar'), $('#list').classList.contains('on')]), [true, true], 'says UG refused; stays');
+    await p.evaluate(() => chordIn('[Verse]\n[tab][ch]C[/ch]       [ch]Am[/ch]\nkita bernyanyi[/tab]', 'Tempel UG')); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => [isTemp(cur), cur.title, cur.chords.map((c) => c.n).join(' '), /\[ch\]/.test(cur.lyrics)]), [true, 'Tempel UG', 'C Am', false], 'pasted UG markup');
+    eq(t.errors, [], 'no page errors'); await t.close();
+  });
+
+  test('Chord search: the search card has an Ultimate Guitar button that searches UG on Google', async () => {
+    const t = await open(), p = t.page; const pg = []; t.ctx.on('page', (x) => pg.push(x));
+    await t.ctx.route('https://www.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'google' }));
+    await p.fill('#q', 'lagu contoh'); await p.waitForTimeout(700); await p.click('#items .ewug'); await p.waitForTimeout(600);
+    eq(pg.length, 1, 'Google opened'); assert(pg[0].url().includes('chords%20site%3Atabs.ultimate-guitar.com'), 'query: ' + pg[0].url());
+    await t.close();
+  });
 };

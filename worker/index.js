@@ -7,6 +7,7 @@
 // Experimental (v0.1): only Chordtela song pages are accepted, results are cached for a day.
 
 import { normalizeChordtelaUrl, parseChordtelaHtml, describeHtml } from '../src/core/chordsheet.js';
+import { normalizeUgUrl, parseUgHtml, describeUgHtml } from '../src/core/ugsheet.js';
 
 const CACHE_SECONDS = 86400;
 // Bump when the chord-sheet reader changes, so cached imports are read again with the new rules.
@@ -54,6 +55,34 @@ export async function importChordtela(pageUrl, { fetchImpl = fetch, cache = null
   return res;
 }
 
+// Ultimate Guitar: GET /api/ug?url=https://tabs.ultimate-guitar.com/tab/<artist>/<song>-chords-<id>
+// Same answer shape as /api/chordtela (one version). UG may refuse servers (anti-bot): the app then asks for the text.
+export async function importUg(pageUrl, { fetchImpl = fetch, cache = null } = {}) {
+  const canonical = normalizeUgUrl(pageUrl);
+  if (!canonical) return json(400, { error: 'bad_url' });
+  const url = new URL(canonical);
+  const cacheKey = new Request(`https://evochord.cache/v${PARSER_VERSION}/ug` + url.pathname);
+  if (cache) { const hit = await cache.match(cacheKey); if (hit) return hit; }
+  const t0 = Date.now();
+  let html;
+  try {
+    const res = await fetchImpl(url.toString(), {
+      headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'en-US,en;q=0.9,id;q=0.8' },
+      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined,
+    });
+    if (res.status === 404) return json(404, { error: 'not_found' });
+    html = await res.text();
+    if (!res.ok) { const d = describeUgHtml(html); return json(502, { error: d.challenge || res.status === 403 ? 'blocked' : 'upstream', status: res.status, debug: d }); }
+  } catch (e) {
+    return json(502, { error: 'unreachable' });
+  }
+  const song = parseUgHtml(html, url.toString());
+  if (!song) { const d = describeUgHtml(html); return json(d.challenge ? 502 : 404, { error: d.challenge ? 'blocked' : 'no_chords', debug: { ...d, status: 200 } }); }
+  const res = json(200, { ...song, ms: Date.now() - t0 }, { 'cache-control': `public, max-age=${CACHE_SECONDS}` });
+  if (cache) await cache.put(cacheKey, res.clone());
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -61,6 +90,11 @@ export default {
       if (request.method !== 'GET') return json(405, { error: 'method' });
       const cache = typeof caches !== 'undefined' ? caches.default : null;
       return importChordtela(url.searchParams.get('url') || '', { cache });
+    }
+    if (url.pathname === '/api/ug') {
+      if (request.method !== 'GET') return json(405, { error: 'method' });
+      const cache = typeof caches !== 'undefined' ? caches.default : null;
+      return importUg(url.searchParams.get('url') || '', { cache });
     }
     if (url.pathname.startsWith('/api/')) return json(404, { error: 'not_found' });
     // Same as EvoLyric (v168): the asset host redirects /index.html → / and /x.html → /x; older service
