@@ -101,6 +101,6 @@ function textIn(x,pre){x=String(x||'');if(!x.trim())return false;if(restoreBacku
   const n=EvoImport.fromText(x);openEdit(null,n.lyrics,n.title,null,pre||[]);return true}
 
 /* EvoChord searches Chordtela through Google (no LRCLIB): the "blocked new tab" fallback says so */
-function wlNeedTap(q){const c=csh();c.classList.add('wl');c.append(E('h3','',L('Search Chordtela','Cari di Chordtela')));
+function wlNeedTap(q){const c=csh();c.classList.add('wl');c.append(E('h3','',typeof wlSite!=='undefined'&&wlSite==='ug'?L('Search Ultimate Guitar','Cari di Ultimate Guitar'):L('Search Chordtela','Cari di Chordtela')));
   const g=E('button','',L('Search on Google','Cari di Google'));g.type='button';g.onclick=()=>{ctxClose();wlGoogle(q,true)};
   const x=E('button','',L('Cancel','Batal'));x.type='button';x.onclick=()=>{wlRet=null;chordInto=false;ctxClose()};c.append(g,x);$('#ctx').classList.add('on')}

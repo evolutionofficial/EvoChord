@@ -54,3 +54,19 @@ describe('/api/chordtela cache', () => {
     expect(keys[0]).toBe(`https://evochord.cache/v${PARSER_VERSION}/chordtela/2026/01/evo-band-lagu-contoh.html`);
   });
 });
+
+import { importUg } from '../../worker/index.js';
+describe('worker /api/ug', () => {
+  const page = readFileSync(new URL('./fixtures/ug-sample.html', import.meta.url), 'utf8');
+  it('returns the song', async () => {
+    const fetchImpl = async () => new Response(page, { status: 200 });
+    const r = await importUg('https://tabs.ultimate-guitar.com/tab/evo-band/lagu-contoh-chords-1234567', { fetchImpl });
+    const j = await r.json();
+    expect([r.status, j.title, j.capo, j.chords.length > 5]).toEqual([200, 'Lagu Contoh', 2, true]);
+  });
+  it('a refusal is "blocked"; a bad link is "bad_url"', async () => {
+    const r = await importUg('https://tabs.ultimate-guitar.com/tab/x/y-chords-1', { fetchImpl: async () => new Response('Just a moment...', { status: 403 }) });
+    expect([r.status, (await r.json()).error]).toEqual([502, 'blocked']);
+    expect((await (await importUg('https://example.com/x')).json()).error).toBe('bad_url');
+  });
+});
