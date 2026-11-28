@@ -70,3 +70,18 @@ describe('worker /api/ug', () => {
     expect((await (await importUg('https://example.com/x')).json()).error).toBe('bad_url');
   });
 });
+
+import { resolveShort } from '../../worker/index.js';
+describe('worker /api/resolve', () => {
+  it('follows a short link to the chord page', async () => {
+    const hops = { 'https://share.google/AbC': 'https://www.google.com/url?q=https%3A%2F%2Fwww.chordtela.com%2F2016%2F04%2Fdewa-19-kirana.html' };
+    const fetchImpl = async (u) => (hops[u] ? new Response('', { status: 302, headers: { location: hops[u] } }) : new Response('x', { status: 200 }));
+    const j = await (await resolveShort('https://share.google/AbC', { fetchImpl })).json();
+    expect(j).toEqual({ site: 'chordtela', url: 'https://www.chordtela.com/2016/04/dewa-19-kirana.html' });
+  });
+  it('reads a link from an interstitial page; refuses other hosts', async () => {
+    const fetchImpl = async () => new Response('<meta http-equiv="refresh" content="0;url=https://tabs.ultimate-guitar.com/tab/a/b-chords-1">', { status: 200 });
+    expect((await (await resolveShort('https://g.co/x', { fetchImpl })).json()).site).toBe('ug');
+    expect((await (await resolveShort('https://evil.example/x')).json()).error).toBe('bad_url');
+  });
+});

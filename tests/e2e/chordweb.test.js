@@ -39,7 +39,7 @@ module.exports = ({ test, assert, eq, open }) => {
     await vis(p, true);
     await p.evaluate((l) => navigator.clipboard.writeText('Lihat ini ' + l), LINK.replace('https://www.', 'm.'));
     await vis(p, false); await p.bringToFront(); await p.waitForTimeout(500);
-    const sh = await sheet(p); eq([sh[0], sh[2], sh[3]], ['Copied the link?', 'Get chords', 'Back'], 'return question');
+    const sh = await sheet(p); eq([sh[0], sh[3], sh[4]], ['Copied the link?', 'Get chords', 'Back'], 'return question (with a paste box)');
     await p.click('#csheet .wlok'); await p.waitForTimeout(800);
     eq(hits.length, 1, 'asked the EvoChord server once'); assert(hits[0].includes('url=' + LINK), 'normalised link: ' + hits[0]);
     const r = await p.evaluate(() => [$('#play').classList.contains('on'), isTemp(cur), cur.title, cur.artist, cur.src, cur.capo, cur.chords.length > 5, songs.length]);
@@ -132,5 +132,28 @@ module.exports = ({ test, assert, eq, open }) => {
     await p.fill('#q', 'lagu contoh'); await p.waitForTimeout(700); await p.click('#items .ewug'); await p.waitForTimeout(600);
     eq(pg.length, 1, 'Google opened'); assert(pg[0].url().includes('chords%20site%3Atabs.ultimate-guitar.com'), 'query: ' + pg[0].url());
     await t.close();
+  });
+  test('Chord search (iPhone): the paste sheet opens right away after Google, and an encoded Google link pasted in it works', async () => {
+    const t = await open({ ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1' });
+    const p = t.page; const hits = await route(t, ok);
+    await t.ctx.route('https://www.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'google' }));
+    eq(await p.evaluate(() => isIOS()), true, 'seen as iPhone');
+    await p.fill('#q', 'lagu contoh'); await p.waitForTimeout(700); await p.click('#items .ewb'); await p.waitForTimeout(900);
+    eq(await p.evaluate(() => !!document.querySelector('#csheet .wlta') && $('#ctx').classList.contains('on')), true, 'paste sheet is open without coming back');
+    await p.fill('#csheet .wlta', 'https://www.google.com/url?sa=t&url=https%3A%2F%2Fwww.chordtela.com%2F2026%2F01%2Fevo-band-lagu-contoh.html&ved=1');
+    await p.click('#csheet .wlok'); await p.waitForTimeout(800);
+    eq(hits.length, 1, 'fetched'); eq(await p.evaluate(() => [isTemp(cur), cur.title]), [true, 'Lagu Contoh'], 'opened');
+    await t.close();
+  });
+
+  test('Chord search: a link pasted into the search box opens it; a short link is followed by the server', async () => {
+    const t = await open(), p = t.page; const hits = await route(t, ok);
+    await p.fill('#q', 'Kirana https://www.chordtela.com/2026/01/evo-band-lagu-contoh.html'); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => [isTemp(cur), cur.title, $('#q').value]), [true, 'Lagu Contoh', ''], 'opened from the search box');
+    await t.ctx.route('**/api/resolve**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ site: 'chordtela', url: 'https://www.chordtela.com/2026/01/evo-band-lagu-contoh.html' }) }));
+    await p.evaluate(() => show('list'));
+    await p.evaluate(() => chordIn('https://share.google/AbC123', 'x')); await p.waitForTimeout(800);
+    eq(hits.length, 2, 'the page was fetched after resolving'); eq(await p.evaluate(() => isTemp(cur)), true, 'opened');
+    eq(t.errors, [], 'no page errors'); await t.close();
   });
 };
