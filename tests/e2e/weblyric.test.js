@@ -199,9 +199,9 @@ test('Reload app: in the gear menu (ID: Muat ulang aplikasi); it reloads the pag
   const t=await open({lang:'id'}),p=t.page;
   await p.click('#gear');await p.waitForTimeout(200);
   const items=await p.evaluate(()=>[...document.querySelectorAll('#gmenu .mi')].map(b=>b.textContent));
-  eq(items,['Preferensi','Bantuan','Muat ulang aplikasi'],'menu items');
+  eq(items,['Preferensi','Bantuan','Tuner','Muat ulang aplikasi'],'menu items');
   await p.evaluate(()=>{window.__mark=1});
-  await Promise.all([p.waitForNavigation({timeout:15000}),p.click('#gmenu .mi >> nth=2')]);await p.waitForTimeout(300);
+  await Promise.all([p.waitForNavigation({timeout:15000}),p.click('#gmenu .mi >> nth=3')]);await p.waitForTimeout(300);
   eq(await p.evaluate(()=>window.__mark),undefined,'page was reloaded');await t.close()});
 
 /* ---------- v143: typos in the LRCLIB search ---------- */

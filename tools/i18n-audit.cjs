@@ -47,6 +47,9 @@ await step('toasts',async()=>{await p.evaluate(()=>{['Category created','You are
 await step('import preview',async()=>{await p.evaluate(()=>{show('list');ip={items:[{title:'Lagu Uji',lyrics:'Baris satu\n\n\nLagu Dua\nBaris',doc:true,src:'Word'},{title:'Lagu Uji',lyrics:'Baris satu\n\n\nLagu Dua\nBaris',src:'Word'}],errors:[{name:'a.pages',why:'pages'},{name:'b.doc',why:'doc'}],cat:cats[0]||null,split:false,auto:false};ipBuild();ipDraw();$('#ipbox').classList.add('on')})});await p.evaluate(()=>$('#ipX').click());
 await step('song context menu',async()=>{await p.evaluate(()=>{show('list');ctxOpen(songs[0],null)})});
 await step('send picker',async()=>{await p.evaluate(()=>sendOpen({username:'budi'}))});
+await step('tuner',async()=>{await p.evaluate(()=>tunerOpen());await p.waitForTimeout(500)});
+for(const m of ['bass','chord'])await step('tuner '+m,async()=>{await p.evaluate(m=>document.querySelector('#tnModes button[data-m="'+m+'"]').click(),m);await p.waitForTimeout(300)});
+await step('tuner back',async()=>{await p.evaluate(()=>show('list'))});
 console.log(err.length?'JS errors: '+err.join(' | '):'no JS errors');
 if(!found.size)console.log('OK – nothing untranslated');else{console.log('UNTRANSLATED ('+found.size+'):');found.forEach((v,k)=>console.log('  ['+v+'] '+k))}
 await b.close();process.exit(found.size?1:0)})();

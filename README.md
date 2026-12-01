@@ -7,6 +7,7 @@ Chord dan lirik untuk pemain musik, dari Evolution. Satu keluarga dengan [EvoLyr
 - Editor kotak chord (1 kotak per 2 huruf, sama panjang di semua baris) + baris ketukan untuk intro/interlude
 - Cari di Chordtela, tempel link atau teks chord, atau Bagikan dari Android → langsung jadi lagu
 - Satu akun dan satu library dengan EvoLyric
+- Tuner (menu ⚙ → Tuner): Gitar, Bass dan deteksi Chord dari EvoTune; mikrofon hanya aktif selama halaman Tuner terbuka. Berkas `www/tune.js`, `tune.css` dan `www/sounds/` dibangun dari repo EvoTune
 
 ## Jalankan
 

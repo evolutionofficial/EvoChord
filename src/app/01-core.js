@@ -54,7 +54,7 @@ function press(b,tap,hold){let tm,lp=0,x0=0,y0=0,mv=0;const en=()=>clearTimeout(
 /* v153: direction-aware page transitions – Home → Lyrics rises, deeper pages (Editor, settings) slide in from the right, going back slides in from the left */
 const VRANK={list:0,play:1,edit:2};
 const show=v=>{const fr=document.querySelector('.v.on'),to=document.getElementById(v);if(to&&fr&&fr!==to){const a=VRANK[fr.id]??3,b=VRANK[v]??3;to.dataset.tr=fr.id==='list'&&v==='play'?'up':b>a?'fwd':b<a?'back':'fade'}
-  document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='list'&&window.Cloud)Cloud.idle();if(v==='list'&&typeof frNotify==='function')setTimeout(frNotify,350);if(v==='list'&&typeof tourAuto==='function'&&!tourOn())setTimeout(tourAuto,1200)};
+  document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='list'&&window.Cloud)Cloud.idle();if(v==='list'&&typeof frNotify==='function')setTimeout(frNotify,350);if(v==='list'&&typeof tourAuto==='function'&&!tourOn())setTimeout(tourAuto,1200);if(typeof tunerSync==='function')tunerSync(v)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* v75: colours chosen for the dark theme are darkened for display on the light theme (stored values are untouched) */
 const _adc={};

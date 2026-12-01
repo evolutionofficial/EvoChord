@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black"><!-- v27: solid status bar (was black-translucent, which let iOS draw a blur strip over the top of the page). Revert to black-translucent to undo. -->
 <meta name="description" content="EvoChord: chords and lyrics for musicians, with auto-scroll, transpose and sections. Works offline.">
 <title>EvoChord</title>
+<link rel="stylesheet" href="tune.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@400;600;800&family=Instrument+Serif:ital@0;1&display=swap">
 <script>/* v179: Lite mode flag before first paint */try{if(JSON.parse(localStorage.getItem('evo.prefs')||'{}').lite)document.documentElement.dataset.lite='1'}catch(e){}</script>
 <style>
@@ -107,6 +108,7 @@
   <div id="acctbody" class="sbody"></div>
 </section>
 
+<section id="tune" class="v"></section>
 <section id="doc" class="v">
   <div class="hd"><button class="ic" id="dcX" aria-label="Back">‹</button><h1 style="font-size:24px" id="doctitle"></h1></div>
   <div id="docbody" class="sbody doc"></div>
@@ -158,6 +160,7 @@
 <script src="cloud.js"></script>
 <script src="legal.js"></script>
 <script src="import.js"></script>
+<script src="tune.js"></script>
 <script src="js/evocore.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));i18nRun();
