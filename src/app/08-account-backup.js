@@ -42,7 +42,7 @@ function docAbout(b){b.className='sbody doc roll';b.append(E('div','spc'));
   b.append(dP(L('EvoChord is built by Evolution Digital Studio for vocalists. Lyrics are easy to read on stage, new lyrics can be found in seconds, and editing and customising are quick and simple, so every show runs smoothly and engagingly.','EvoChord dibuat oleh Evolution Digital Studio untuk para vokalis. Lirik jadi mudah dibaca di atas panggung, lirik baru bisa ditemukan dalam hitungan detik, dan pengeditan dan kustomisasi menjadi cepat dan sederhana, sehingga setiap penampilan berjalan lancar dan menarik.')));
   const S=t=>{const d=dP(t);d.style.fontWeight='700';b.append(d)};
   const CR=(role,names)=>{b.append(E('div','cr',role));names.forEach(n=>{const d=E('div','cn',n);d.setAttribute('data-nt','');b.append(d)})};
-  CR(L('Concept & Idea','Ide & Konsep'),['Jeffry Ferdian','Windhy Setiawan']);
+  CR(L('Concept & Idea','Ide & Konsep'),['Jeffry Ferdian']);
   CR(L('Design, Programming & Development','Desain, Pemrograman & Pengembangan'),['Jeffry Ferdian']);
   /* Testers credit hidden for now (v100); restore this line to show it again:
   CR(L('Testers','Tester'),['Jeffry Ferdian','Windhy Setiawan','Gandhi Satya','Anya Margaretha','Edo Lasyah','Mytha Ayu','Ozzy Kusuma','Franssella Bella','Win Yovina','Harun Alra']);
