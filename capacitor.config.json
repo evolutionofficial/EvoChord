@@ -1,0 +1,7 @@
+{
+  "appId": "com.evolution.evochord",
+  "appName": "EvoChord",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
