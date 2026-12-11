@@ -21,3 +21,15 @@
 .cdl{stroke:var(--mut);stroke-width:1}.cdn{stroke:var(--fg);stroke-width:3}
 .cdd{fill:var(--fg)}.cdr{fill:var(--acc)}.cdb{fill:var(--fg);opacity:.9}.cdo{fill:none;stroke:var(--fg);stroke-width:1.5}
 .cdt{fill:var(--fg);font-size:13px}
+/* the typed chord is shown, not typed into: no phone keyboard opens */
+.cdin{min-height:50px;display:flex;align-items:center;user-select:none;-webkit-user-select:none}
+.cdin:not(.ph)::after{content:"";width:2px;height:22px;margin-left:2px;background:var(--acc);animation:cdbl 1s steps(1) infinite}
+.cdin.ph{color:var(--mut);font-size:15px}
+@keyframes cdbl{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.cdin:not(.ph)::after{animation:none}}
+.cdkb{flex:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--card)}
+.cdkb .cdcur{text-align:center;font:800 20px/24px 'Bricolage Grotesque',system-ui,sans-serif;color:var(--acct);min-height:24px;margin:2px 0 6px}
+.cdkb .kr{display:flex;gap:5px;margin:0 0 5px}
+.cdkb .kr button{flex:1;min-width:0;height:42px;padding:0;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--fg);font:700 16px/1 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
+.cdkb .kr button:disabled{opacity:.3}.cdkb .kr .wide{flex:2}
+.cdkb .kr button:active{background:var(--ln)}
