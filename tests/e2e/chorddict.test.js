@@ -22,14 +22,24 @@ test('Chord dictionary: guitar shapes only use chord notes, include the needed o
       o[c]=[sh.length>0,sh.every(s=>s.fr.every((f,i)=>f<0||pcs.has((CD_STR[i]+f)%12))),sh.every(s=>Math.max(...s.fr.filter(f=>f>0))-Math.min(...s.fr.filter(f=>f>0))<=3)]}return o});
   for(const c in r)eq(r[c],[true,true,true],c);
   eq(await p.evaluate(()=>cdShapes(cdParse('C')).map(s=>s.fr.join(',')).includes('-1,3,2,0,1,0')),true,'open C is found');await t.close()});
-test('Chord dictionary: typing a chord updates the page; root and type chips fill the field',async()=>{
-  const t=await open(),p=t.page;await p.evaluate(()=>cdOpen());await p.waitForTimeout(150);
-  await p.fill('#cdq','F7#9');await p.waitForTimeout(150);
-  eq(await p.evaluate(()=>[$('#cdres h2').textContent,document.querySelectorAll('#cdres .cdshape').length>0,!!document.querySelector('#cdres .cdpiano svg')]),['F7#9',true,true],'typed');
-  await p.fill('#cdq','zzz');await p.waitForTimeout(150);eq(await p.evaluate(()=>!!document.querySelector('#cdres .cdmsg')),true,'unknown');
+test('Chord dictionary: typing uses the chord keyboard only (no QWERTY); keys that make no sense are disabled',async()=>{
+  const t=await open(),p=t.page;await p.evaluate(()=>{cdOpen();cdType('')});await p.waitForTimeout(150);
+  eq(await p.evaluate(()=>document.activeElement&&document.activeElement.tagName!=='INPUT'&&!document.querySelector('#cdict input,#cdict textarea')),true,'no text field, so no phone keyboard');
+  eq(await p.evaluate(()=>[...document.querySelectorAll('#cdkb [data-k]')].map(b=>b.dataset.k).join(' ')),'C D E F G A B # b m 7 maj7 sus / 2 4 5 6 9 11 13 dim aug add alt','same keys as the editor');
+  eq(await p.evaluate(()=>[...document.querySelectorAll('#cdkb [data-k]')].filter(b=>!b.disabled).map(b=>b.dataset.k).join('')),'CDEFGAB','empty: only the seven notes');
+  const k=x=>p.click('#cdkb [data-k="'+x+'"]');
+  for(const x of ['F','7','#','9'])await k(x);
+  eq(await p.evaluate(()=>[cdTxt,$('#cdq').textContent,$('#cdres h2').textContent,document.querySelectorAll('#cdres .cdshape').length>0,!!document.querySelector('#cdres .cdpiano svg')]),['F7#9','F7#9','F7#9',true,true],'typed F7#9');
+  await p.click('#cdkb [data-a="bs"]');eq(await p.evaluate(()=>cdTxt),'F7#','backspace');
+  await p.click('#cdkb [data-a="clr"]');eq(await p.evaluate(()=>cdTxt),'','clear');
+  await k('C');await k('7');await k('alt');eq(await p.evaluate(()=>[cdTxt,$('#cdres h2').textContent]),['C7alt','C7alt'],'alt key');
+  await p.click('#cdkb [data-a="bs"]');eq(await p.evaluate(()=>cdTxt),'C7','backspace removes the whole alt');
+  await p.keyboard.press('G');await p.keyboard.press('m');await p.keyboard.press('7');await p.keyboard.press('q');await p.keyboard.press('x');
+  eq(await p.evaluate(()=>cdTxt),'Gm7','a real keyboard: q and x are ignored');
+  await p.evaluate(()=>cdType('C'));await p.keyboard.press('1');await p.keyboard.press('3');eq(await p.evaluate(()=>cdTxt),'C13','1 then 3 types 13');
   await p.click('.cdroots .cdchip >> text=Bb');await p.waitForTimeout(100);
   await p.click('.cdq .cdchip >> text=Bb7alt');await p.waitForTimeout(150);
-  eq(await p.evaluate(()=>[$('#cdq').value,$('#cdres h2').textContent]),['Bb7alt','Bb7alt'],'chips');
+  eq(await p.evaluate(()=>[cdTxt,$('#cdres h2').textContent]),['Bb7alt','Bb7alt'],'chips still work');
   eq(t.errors,[],'no script errors');await t.close()});
 test('Chord dictionary: in Indonesian nothing is left untranslated',async()=>{
   const t=await open({lang:'id'}),p=t.page;await p.evaluate(()=>{cdOpen();cdSet('C7alt')});await p.waitForTimeout(200);

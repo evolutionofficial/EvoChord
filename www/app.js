@@ -3707,14 +3707,29 @@ function cdOpen(){show('cdict');if(!cdInit){cdInit=1;cdBuild()}cdRender()}
 function cdBuild(){const sec=$('#cdict');sec.innerHTML='';
   const hd=E('div','hd'),x=E('button','ic','‹');x.id='cdX';x.setAttribute('aria-label','Back');x.onclick=()=>show('list');
   const h=E('h1','','');h.style.fontSize='24px';h.id='cdH';hd.append(x,h);sec.append(hd);
-  const b=E('div','sbody');b.id='cdbody';sec.append(b)}
+  const b=E('div','sbody');b.id='cdbody';sec.append(b);
+  /* the same chord keyboard as the editor (CH_ROWS, chCan): only what a chord name can contain, no QWERTY */
+  const k=E('div','cdkb');k.id='cdkb';k.append(E('div','cdcur'));
+  CH_ROWS.forEach(r=>{const d=E('div','kr');r.forEach(t=>{const x=E('button','',t);x.type='button';x.dataset.k=t;d.append(x)});k.append(d)});
+  const d=E('div','kr');[['bs','⌫',''],['clr',L('Clear','Hapus'),'wide']].forEach(([a,t,c])=>{const x=E('button',c,t);x.type='button';x.dataset.a=a;x.setAttribute('aria-label',a==='bs'?'Backspace':t);d.append(x)});k.append(d);
+  k.onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled)return;
+    if(x.dataset.k)cdType(chAdd(cdTxt,x.dataset.k));else if(x.dataset.a==='bs')cdType(cdTxt.replace(CD_TOK,''));else if(x.dataset.a==='clr')cdType('')};
+  sec.append(k);
+  let pend=false; /* a real keyboard (PC) is held to the same keys: 1 then 1 or 3 makes 11 or 13 */
+  addEventListener('keydown',e=>{if(!sec.classList.contains('on')||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Backspace'){e.preventDefault();pend=false;cdType(cdTxt.replace(CD_TOK,''));return}
+    let t=e.key;if(t.length!==1)return;
+    if(t==='1'){e.preventDefault();pend=true;return}
+    if(pend&&(t==='1'||t==='3')){t='1'+t}else if(t==='b'&&/[A-G]$/.test(cdTxt)){}else if(/^[a-g]$/i.test(t))t=t.toUpperCase();else if(t==='M')t='maj7';
+    pend=false;if(!['#','b','m','7','/','2','4','5','6','9','11','13','maj7'].includes(t)&&!/^[A-G]$/.test(t))return;
+    e.preventDefault();if(chCan(cdTxt,t))cdType(chAdd(cdTxt,t))})}
+const CD_TOK=/(maj7|sus|dim|aug|add|alt|11|13|[A-G]|[#b]|m|\/|\d)$/;
+function cdType(t){cdTxt=t;const p=cdParse(t);if(p)cdRoot=/^[A-G][#b]?/.exec(p.root)[0];cdRender()}
 function cdSet(txt,fromChip){cdTxt=txt;const p=cdParse(txt);if(p){const m=/^[A-G][#b]?/.exec(p.root);cdRoot=m[0]}cdRender(fromChip)}
 function cdRender(keepField){
   $('#cdH').textContent=L('Chord dictionary','Kamus chord');
   const b=$('#cdbody');const st=b.scrollTop;b.textContent='';
-  const inp=E('input','cdin');inp.id='cdq';inp.type='search';inp.value=cdTxt;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocomplete','off');inp.setAttribute('spellcheck','false');
-  inp.placeholder=L('Type a chord: C#m7b5, Bb13, F7#9, G7alt, D/F#','Ketik chord: C#m7b5, Bb13, F7#9, G7alt, D/F#');inp.setAttribute('aria-label',L('Chord','Chord'));
-  inp.oninput=()=>{cdTxt=inp.value;const p=cdParse(cdTxt);if(p){cdRoot=/^[A-G][#b]?/.exec(p.root)[0];cdDraw()}else cdDraw(true)};
+  const inp=E('div','cdin'+(cdTxt?'':' ph'),cdTxt||L('Tap the keys to write a chord','Ketuk tombol untuk menulis chord'));inp.id='cdq';inp.setAttribute('role','status');
   b.append(inp);
   const rr=E('div','cdroots');CD_ROOTS.forEach(r=>{const c=E('button','cdchip'+(cdPc(r)===cdPc(cdRoot)?' on':''),r);c.type='button';c.onclick=()=>{const p=cdParse(cdTxt);const suf=p?p.sym.slice(p.root.length):'';cdSet(r+suf,1)};rr.append(c)});b.append(rr);
   const res=E('div','cdres');res.id='cdres';b.append(res);
@@ -3722,7 +3737,9 @@ function cdRender(keepField){
     items.forEach(([suf,lab])=>{const c=E('button','cdchip q',cdRoot+suf);c.type='button';c.title=lab;c.onclick=()=>cdSet(cdRoot+suf,1);row.append(c)});b.append(row)});
   cdDraw();b.scrollTop=st}
 function cdDraw(bad){const box=$('#cdres');if(!box)return;box.textContent='';
+  const kb=$('#cdkb');if(kb){kb.querySelector('.cdcur').textContent=cdTxt||'–';kb.querySelectorAll('[data-k]').forEach(x=>{x.disabled=!chCan(cdTxt,x.dataset.k)})}
   const ch=cdParse(cdTxt);
+  if(!cdTxt){box.append(E('p','cdmsg',L('Pick a note and a type below, or use the keys.','Pilih nada dan jenis chord, atau pakai tombol di bawah.')));return}
   if(!ch||bad){box.append(E('p','cdmsg',L('Not a chord I know yet. Try a root and a type, like Am7, Fmaj9 or E7#9.','Belum dikenali. Coba akar dan jenis chord, seperti Am7, Fmaj9 atau E7#9.')));return}
   const head=E('div','cdhead'),nm=E('h2','',ch.sym);head.append(nm);box.append(head);
   const notes=ch.tones.map(t=>cdSpell(ch.root,t));
