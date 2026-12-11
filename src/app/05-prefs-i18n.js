@@ -115,6 +115,7 @@ function buildGm(){gm.textContent='';
   it('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',L('Preferences','Preferensi'),prefOpen);
   it('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/></svg>',L('Help','Bantuan'),helpOpen);
   it('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 21h14M7 17h10"/></svg>',L('Tuner','Tuner'),tunerOpen);
+  it('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8"/></svg>',L('Chord dictionary','Kamus chord'),cdOpen);
   it('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>',L('Reload app','Muat ulang aplikasi'),appReload)}
 /* v142: Reload app – picks up a new version without closing the app. Unsaved cloud changes are sent first, the service worker
    checks for a new version (it installs, pre-caches the app and takes over by itself), then the page reloads from that cache;
