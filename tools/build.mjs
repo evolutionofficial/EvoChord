@@ -4,7 +4,7 @@
 //                                       the colour-tone feature reads that stylesheet)
 //   src/app/*.js     → www/app.js      (one script, so functions and globals behave as before)
 //   src/core/index.js → www/js/evocore.js (window.EvoCore)
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
 
@@ -33,6 +33,12 @@ const h = createHash('sha256');
 for (const f of ['index.html', 'app.js', 'js/evocore.js', 'manifest.webmanifest', 'tutorial.js', 'import.js']) h.update(f).update(readFileSync('www/' + f));
 const stamp = `evochord-app-${ver}-${h.digest('hex').slice(0, 8)}`;
 const sw = readFileSync('www/sw.js', 'utf8');
+// a file listed in the service worker's cache list that is not in www/ makes cache.addAll fail, the new service worker never installs and
+// phones stay on the old version for good: stop the build instead
+{ const names = (sw.match(/const TUTIMG=\[([^\]]*)\]/) || [, ''])[1].match(/'([^']+)'/g) || [];
+  const files = names.flatMap(n => ['id', 'en'].map(l => 'man/' + n.slice(1, -1) + '_' + l + '.webp'));
+  const miss = files.filter(f => !existsSync('www/' + f));
+  if (miss.length) throw new Error('www/sw.js lists files that do not exist: ' + miss.join(', ')); }
 if (!/const V='evochord-app-[^']*'/.test(sw)) throw new Error("www/sw.js lost its const V='evochord-app-…' line");
 writeFileSync('www/sw.js', sw.replace(/const V='evochord-app-[^']*'/, `const V='${stamp}'`));
 console.log('cache version ' + stamp);
