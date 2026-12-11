@@ -100,7 +100,7 @@ async function initAuth(){
     if(v==='ann')return void anBack();
     if(v==='chd')return void chBack();
     if(v==='edit'){if(ed&&ed.dirty)return void ask('Discard changes?','Your edits to this song have not been saved.','Discard',()=>{ed.dirty=false;$('#eX').onclick()});return void $('#eX').onclick()}
-    if(v==='friends'||v==='profile'||v==='prefs'||v==='help'||v==='acct'||v==='tune')return void show('list');
+    if(v==='friends'||v==='profile'||v==='prefs'||v==='help'||v==='acct'||v==='tune'||v==='cdict')return void show('list');
     if(v==='doc')return void $('#dcX').onclick();
     if(v==='welcome')return void ask('Exit EvoChord?','Press Exit to close the app.','Exit',()=>{exiting=true;history.go(-Math.max(2,history.length-L0+1))});
     if(lib.v==='cat')return void $('#cBack').onclick();

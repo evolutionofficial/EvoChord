@@ -1,0 +1,23 @@
+/* Chord dictionary (page #cdict) */
+#cdbody{display:flex;flex-direction:column;gap:2px}#cdbody>*{flex-shrink:0}
+.cdin{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font:inherit;font-size:17px}
+.cdin:focus{outline:2px solid var(--acc);outline-offset:1px}
+.cdroots,.cdq{display:flex;flex-wrap:wrap;gap:6px}
+.cdchip{min-width:42px;height:36px;padding:0 11px;border-radius:18px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.cdchip.on{background:var(--acc);border-color:var(--acc);color:#1a120a;font-weight:600}
+.cdchip.q{height:34px;font-size:13px}
+.cdgh{margin:16px 2px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.cdres{margin:12px 0 4px;padding:2px 0 8px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.cdhead h2{margin:8px 0 4px;font-size:30px}
+.cdf{margin:3px 0;font-size:15px}.cdf b{color:var(--mut);font-weight:600}
+.cdnote,.cdmsg{margin:8px 2px;font-size:13px;color:var(--mut);line-height:1.45}
+.cdpiano{overflow-x:auto}.cdpiano svg{display:block;width:100%;min-width:330px;height:auto}
+.cdw{fill:#f6f1ea;stroke:#8a7f72;stroke-width:1}.cdw.on{fill:#ffd9a3}.cdw.r{fill:var(--acc)}
+.cdbk{fill:#1b1612;stroke:#000}.cdbk.on{fill:#c9792a}.cdbk.r{fill:var(--acc)}
+.cdk{font-size:9px;fill:#2b2118;font-weight:700}.cdk.b{fill:#fff}
+.cdgt{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.cdshape{flex:0 0 auto;width:112px;text-align:center}.cdshape svg{width:112px;height:auto;display:block}
+.cdsl{margin-top:2px;font-size:11px;color:var(--mut);letter-spacing:.08em}
+.cdl{stroke:var(--mut);stroke-width:1}.cdn{stroke:var(--fg);stroke-width:3}
+.cdd{fill:var(--fg)}.cdr{fill:var(--acc)}.cdb{fill:var(--fg);opacity:.9}.cdo{fill:none;stroke:var(--fg);stroke-width:1.5}
+.cdt{fill:var(--fg);font-size:13px}
