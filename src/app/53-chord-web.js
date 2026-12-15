@@ -76,7 +76,7 @@ function saveTemp(force){const t=cur;if(!isTemp(t))return null;
     ask('You already have this song','A song with this title is already in your Library. Save another copy?','Save a copy',()=>{if(cur===t)saveTemp(true)});return null}
   const now=Date.now(),s={id:'s'+now,title:t.title,artist:t.artist,key:t.key||'',capo:t.capo|0,lyrics:t.lyrics,chords:t.chords||[],colors:{},speed:t.speed,font:t.font,fav:false,cr:now,md:now};
   if(t.srcUrl)s.src={site:'chordtela',url:t.srcUrl};
-  songs.push(s);save();cur=s;recAdd(s.id);try{localStorage.setItem('evo.lastsong',s.id)}catch(e){}
+  songs.push(ecMark(s));save();cur=s;recAdd(s.id);try{localStorage.setItem('evo.lastsong',s.id)}catch(e){}
   $('#play').classList.remove('tmp','lrc');vsOpen(false);return s}
 
 /* the versions panel: LRCLIB versions as before; Chordtela versions show their name and key, and tapping one swaps the chord sheet */

@@ -19,7 +19,7 @@ test('Categories: sorting by newest and oldest changes the order, pinned stays f
   await p.evaluate(()=>{catSortBy='old';refresh()});eq((await names(p)).map(x=>x.slice(0,3)).slice(1),['Aaa','Bbb'],'oldest first');await t.close()});
 test('Categories: opening a category shows only its songs, in the library order',async()=>{
   const t=await open(),p=t.page;await p.evaluate(()=>{lib.v='cat';lib.id='c1';refresh()});
-  const r=await p.evaluate(()=>[...document.querySelectorAll('#items .it b')].map(e=>e.textContent.replace(/\s*[A-G][b#]?$/,'').trim()));
+  const r=await p.evaluate(()=>[...document.querySelectorAll('#items .it b > span:first-child')].map(e=>e.textContent.trim()));
   eq(r.sort(),['Hujan Reda','Pulang ke Panggung','Sore di Pelabuhan'],'songs in Latihan Jumat');await t.close()});
 test('Categories: deleting a category keeps its songs in the library',async()=>{
   const t=await open(),p=t.page;await p.click('#tabs [data-v=cats]');await p.evaluate(()=>ctxCat(cats.find(c=>c.id==='c1')));

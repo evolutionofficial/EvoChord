@@ -28,21 +28,21 @@ test('Home: Recent lists songs in the order they were opened',async()=>{
   const t=await open(),p=t.page;
   await p.evaluate(()=>{openSong(songs[1]);leavePlay();openSong(songs[3]);leavePlay()});
   await p.click('#tabs [data-v=recent]');
-  const r=await p.evaluate(()=>[...document.querySelectorAll('#items .it b')].map(e=>e.textContent.replace(/\s*[A-G][b#]?$/,'').trim()));
+  const r=await p.evaluate(()=>[...document.querySelectorAll('#items .it b > span:first-child')].map(e=>e.textContent.trim()));
   eq(r,['Hujan Reda','Langit Malam'],'recent order');await t.close()});
 test('Home: search priority is title word 1, 2, 3+, then artist word 1, 2, 3+, then the middle of a word',async()=>{
-  const t=await open(),p=t.page,S=(id,ti,ar)=>({id,title:ti,artist:ar,lyrics:'x',speed:5,font:30});
+  const t=await open(),p=t.page,S=(id,ti,ar)=>({id,title:ti,artist:ar,lyrics:'x',speed:5,font:30,ec:1});
   await p.evaluate(a=>{songs.length=0;a.forEach(x=>songs.push(x));cats.length=0;refresh()},[
     S('a1','Zebra Kuning Lagu','Q'),S('a2','Zebra Lagu','Q'),S('a3','Lagu Zebra','Q'),S('a4','Kc','Lara'),S('a5','Kb','Budi Lani'),S('a6','Ka','Ani Budi Lola'),S('a7','Pulau','Sal'),S('a8','Aku Takut','Cinta')]);
   await p.fill('#q','l');await p.waitForTimeout(250);
-  const ids=await p.evaluate(()=>[...document.querySelectorAll('#items .it')].map(b=>b.querySelector('b span,b').textContent.trim()));
+  const ids=await p.evaluate(()=>[...document.querySelectorAll('#items .it')].map(b=>b.querySelector('b > span:first-child').textContent.trim()));
   eq(ids.slice(0,3),['Lagu Zebra','Zebra Lagu','Zebra Kuning Lagu'],'title: word 1, 2, 3+: '+ids.join(' | '));
   eq(ids.slice(3,6),['Kc','Kb','Ka'],'artist: word 1, 2, 3+ (titles are in reverse A–Z): '+ids.join(' | '));
   eq(ids.includes('Aku Takut'),false,'no L at all in Aku Takut / Cinta');
   eq(ids[6]==='Pulau',true,'middle-of-word match is last');await t.close()});
 test('Stability: redrawing the list never adds scroll listeners, and scrolling stays cheap',async()=>{
   const t=await open(),p=t.page;
-  await p.evaluate(()=>{window.__n=0;const o=window.addEventListener;window.addEventListener=function(a,...r){if(a==='scroll')__n++;return o.call(this,a,...r)};for(let i=6;i<=100;i++)songs.push({id:'x'+i,title:'Lagu '+i,artist:'A',lyrics:'x',speed:5,font:30})});
+  await p.evaluate(()=>{window.__n=0;const o=window.addEventListener;window.addEventListener=function(a,...r){if(a==='scroll')__n++;return o.call(this,a,...r)};for(let i=6;i<=100;i++)songs.push({id:'x'+i,title:'Lagu '+i,artist:'A',lyrics:'x',speed:5,font:30,ec:1})});
   await p.evaluate(()=>{for(let i=0;i<200;i++)refresh()});
   eq(await p.evaluate(()=>__n),0,'scroll listeners added by 200 redraws');
   const ms=await p.evaluate(()=>{const t0=performance.now();for(let i=0;i<50;i++)document.dispatchEvent(new Event('scroll'));return(performance.now()-t0)/50});
@@ -59,7 +59,7 @@ test('Home: quiet confirmations stay hidden, errors still show',async()=>{
   await p.evaluate(()=>note('Library is empty',true));eq(await vis(),'Library is empty','error visible');await t.close()});
 test('Home: a swipe over a song never opens its menu; holding still does',async()=>{
   const t=await open({device:'Pixel 5'}),p=t.page;
-  await p.evaluate(()=>{for(let i=6;i<=40;i++)songs.push({id:'x'+i,title:'Lagu '+i,artist:'A',lyrics:'x',speed:5,font:30});refresh()});
+  await p.evaluate(()=>{for(let i=6;i<=40;i++)songs.push({id:'x'+i,title:'Lagu '+i,artist:'A',lyrics:'x',speed:5,font:30,ec:1});refresh()});
   const cdp=await t.ctx.newCDPSession(p),open_=()=>p.evaluate(()=>$('#ctx').classList.contains('on'));
   const r=await p.evaluate(()=>{const e=document.querySelectorAll('#items .it')[3].getBoundingClientRect();return[e.x+80,e.y+e.height/2]});
   let seen=false;const tch=async(pts,hold)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pts[0]]});for(const q of pts.slice(1)){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[q]});await p.waitForTimeout(40)}await p.waitForTimeout(hold);seen=await open_();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
@@ -76,7 +76,7 @@ test('Home: search forgives typos (1 letter in short words, 2 in long ones); exa
   eq((await rows('duo akustk')).sort(),['Hujan Reda','Sore di Pelabuhan'],'typo in the artist');
   eq(await rows('xqzv'),[],'nonsense finds nothing');
   eq(await rows('dx'),[],'short words must be exact (no typo tolerance)');
-  await p.evaluate(()=>{songs.push({id:'s9',title:'Langit Malan',artist:'Band Lain',lyrics:'x',speed:5,font:30,cr:1,md:1});refresh()});
+  await p.evaluate(()=>{songs.push({id:'s9',title:'Langit Malan',artist:'Band Lain',lyrics:'x',speed:5,font:30,cr:1,md:1,ec:1});refresh()});
   eq(await rows('malam'),['Langit Malam','Langit Malan'],'exact match first, typo match after');
   eq(t.errors,[],'no page errors');await t.close()});
 test('Menus: opening the account menu closes the gear menu; the name card is info only and Profile Settings opens the profile',async()=>{
