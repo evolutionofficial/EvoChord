@@ -950,6 +950,13 @@ select#tpk{flex:1;min-width:64px;text-align:center;font:800 24px/1 'Bricolage Gr
 .cdkb .kr button{flex:1;min-width:0;height:42px;padding:0;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--fg);font:700 16px/1 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
 .cdkb .kr button:disabled{opacity:.3}.cdkb .kr .wide{flex:2}
 .cdkb .kr button:active{background:var(--ln)}
+/* ===== src/styles/66-bass-mode.css ===== */
+/* 66: Bass mode switch in the Key panel */
+#tpp .tpmodes{margin-top:6px}
+#tpp .tpbtn.tpbass{letter-spacing:.5px;font-size:11px}
+#tpp .tpbtn.tpbass.on{background:var(--acc);color:#15110e}
+/* small dot on the corner key button while Bass mode is on */
+#tpb.bassmode::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 </style>
 </head>
 <body>

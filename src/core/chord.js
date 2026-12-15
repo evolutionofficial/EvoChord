@@ -20,6 +20,14 @@ export function parseChord(name) {
 
 export const isChord = (name) => parseChord(name) !== null;
 
+/** The note a bass player plays for a chord: the note after the slash (C/E -> E), else the root (Am7 -> A).
+ *  Text that is not a chord (N.C., ...) is returned unchanged. */
+export function bassNote(name) {
+  const p = parseChord(name);
+  if (!p) return name;
+  return p.bass || p.root + p.acc;
+}
+
 /** Pitch class 0–11 of a note name like "C#", "Bb", or null. */
 export function pitchClass(note) {
   const m = /^([A-G])([#b]?)$/.exec(String(note ?? ''));
