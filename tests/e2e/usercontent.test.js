@@ -1,7 +1,7 @@
 /* v162: strict rule – in Indonesian, the user's own text (lyrics, section names, titles, artists, category names) is never translated,
    even when it is exactly an interface word such as "Close", "Back" or "Done". */
 const LYR='[Verse 1]\nBack\nDone\nRemove the pain\nHold on\n\n[Next]\nClose\nSave\n\n[Lyrics]\nSettings\nHelp';
-const seedEn={songs:[{id:'e1',title:'Close',artist:'Settings',key:'C',lyrics:LYR,speed:5,font:30,cr:1,md:1},{id:'e2',title:'',artist:'Done',key:'D',lyrics:LYR,speed:5,font:30,cr:2,md:2}],cats:[{id:'cb',name:'Back',ids:['e1','e2']}]};
+const seedEn={songs:[{id:'e1',title:'Close',artist:'Settings',key:'C',lyrics:LYR,speed:5,font:30,cr:1,md:1,ec:1},{id:'e2',title:'',artist:'Done',key:'D',lyrics:LYR,speed:5,font:30,cr:2,md:2,ec:1}],cats:[{id:'cb',name:'Back',ids:['e1','e2']}]};
 module.exports=({test,assert,eq,open})=>{
 const texts=(p,sel)=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.trim()),sel);
 test('user content: lyrics, sections, titles and categories stay as written in Indonesian',async()=>{

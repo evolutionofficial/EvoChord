@@ -1,0 +1,6 @@
+/* 67: Home like EvoBeat - edited / not edited mark on every row */
+.ecb{font:700 11px/1 'Atkinson Hyperlegible',system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap;padding:3px 7px;border-radius:999px;margin-left:auto;align-self:center}
+.ecb.on{color:#7fe0a0;background:rgba(80,200,120,.14)}
+.ecb.off{color:var(--mut);background:rgba(255,255,255,.07)}
+:root[data-theme="light"] .ecb.on{color:#1d7a43;background:rgba(40,160,90,.12)}
+:root[data-theme="light"] .ecb.off{background:rgba(0,0,0,.06)}

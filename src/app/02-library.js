@@ -21,7 +21,7 @@ const fzWs=x=>fzN(x).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 function sorter(){return sortBy==='new'?(a,b)=>crOf(b)-crOf(a)||byTitle(a,b):sortBy==='old'?(a,b)=>crOf(a)-crOf(b)||byTitle(a,b):sortBy==='mod'?(a,b)=>mdOf(b)-mdOf(a)||byTitle(a,b):byTitle}
 function items(box,q,pick,menu,pool,cat,empty,keep){
   box.textContent='';q=(q||'').toLowerCase();const T=q.split(/\s+/).filter(Boolean);let L='';
-  const fz=new Set(),cmp=sorter(),hit=(pool||songs).filter(s=>{const h=((s.title||'')+' '+(s.artist||'')).toLowerCase();if(T.every(w=>h.includes(w)))return true;
+  const fz=new Set(),cmp=sorter(),hit=(pool||ecPool()).filter(s=>{const h=((s.title||'')+' '+(s.artist||'')).toLowerCase();if(T.every(w=>h.includes(w)))return true;
     const W=fzWs(h),hn=fzN(h);if(T.every(w=>{const n=fzN(w);return hn.includes(n)||W.some(x=>fzOk(n,x))})){fz.add(s);return true}return false}); /* v143: near misses (typos) are found too */
   /* v129: while searching, the best match comes first. Only the START of a word counts: title 1st word, title 2nd word, title later words, then artist 1st word, 2nd word, later words; matches in the middle of a word come last. The chosen sort only orders songs of the same rank. */
   const ws=x=>x.split(/[^\p{L}\p{N}]+/u).filter(Boolean),
@@ -38,6 +38,7 @@ function items(box,q,pick,menu,pool,cat,empty,keep){
       if(s.pin){const pi=E('span','pinic');pi.innerHTML=PIN_SVG;n.prepend(pi)}
       t.append(n);
       if(s.key)t.append(E('span','key',s.key));
+      t.append(ecBadge(s));
       b.append(t,UE('small','',s.artist));
       if(menu)press(b,()=>pick(s),()=>ctxOpen(s,cat));else b.onclick=()=>pick(s,b);
       box.append(b)};
@@ -67,8 +68,8 @@ function refresh(){
   $('#q').placeholder=lib.v==='all'?'Search songs…':lib.v==='recent'?'Search recent songs…':cat?'Search in '+cat.name+'…':'Search categories…';
   $('#actrow').hidden=lib.v==='all'||lib.v==='recent';$('#act').textContent=cat?'Add Songs to '+cat.name:'+ New Category';
   if(lib.v==='cats')catList();
-  else if(lib.v==='recent')items($('#items'),$('#q').value,s=>openSong(s),true,recSongs(),null,'Songs you open will show up here (the last 15 are kept).',true);
-  else items($('#items'),$('#q').value,s=>openSong(s),true,cat?poolFor(cat.id):songs,cat,cat&&!$('#q').value.trim()?'No songs in this category yet. Tap “Add Songs to '+cat.name+'”.':'No songs.');
+  else if(lib.v==='recent')items($('#items'),$('#q').value,s=>openSong(s),true,recSongs().filter(ecShown),null,'Songs you open will show up here (the last 15 are kept).',true);
+  else items($('#items'),$('#q').value,s=>openSong(s),true,poolFor(cat?cat.id:null),cat,cat&&!$('#q').value.trim()?'No songs in this category yet. Tap “Add Songs to '+cat.name+'”.':ecEmpty());
   emptyWeb()}
 /* v152: nothing in the Library for what was typed -> one tap to look for it on the internet (same as the globe button) */
 function webCard(box,q,go){const b=E('button','ewb');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a14 14 0 0 1 0 19 14 14 0 0 1 0-19Z"/><path d="M2.5 12h19"/></svg>';
@@ -117,15 +118,15 @@ $('#nbox').onclick=e=>{if(e.target.id==='nbox')$('#nbox').classList.remove('on')
 /* Add Songs popup: multi-select from the Master Library; songs already in the category are locked */
 let aSel=new Set(),aMode='cat',aTo=null;
 function addItems(){
-  const cat=aMode==='send'?null:curCat(),box=$('#aItems'),T=$('#aq').value.toLowerCase().split(/\s+/).filter(Boolean);box.textContent='';let L='';
-  songs.filter(s=>{const h=((s.title||'')+' '+(s.artist||'')).toLowerCase();return T.every(w=>h.includes(w))}).sort((a,b)=>a.title.localeCompare(b.title,'id')).forEach(s=>{
+  const cat=aMode==='send'||aMode==='evo'?null:curCat(),box=$('#aItems'),T=$('#aq').value.toLowerCase().split(/\s+/).filter(Boolean);box.textContent='';let L='';
+  addPool().filter(s=>{const h=((s.title||'')+' '+(s.artist||'')).toLowerCase();return T.every(w=>h.includes(w))}).sort((a,b)=>a.title.localeCompare(b.title,'id')).forEach(s=>{
     const has=!!cat&&cat.ids.includes(s.id),b=E('button','arow'+(aSel.has(s.id)?' sel':''));b.disabled=has;
     const m=E('span');m.append(UE('div','',s.title,'Untitled'),UE('small','mut',s.artist));
     b.append(E('span','chk',has?'✓':aSel.has(s.id)?'✓':''),m);if(has)b.append(E('em','','Already added'));
     b.onclick=()=>{if(aSel.has(s.id))aSel.delete(s.id);else{if(aMode==='send'&&aSel.size>=SEND_MAX)return void note('Maximum '+SEND_MAX+' songs per group',true);aSel.add(s.id)}b.classList.toggle('sel',aSel.has(s.id));b.firstChild.textContent=aSel.has(s.id)?'✓':'';aCount()};
     box.append(b)});
-  if(!box.children.length)box.append(E('p','mut','No songs.'))}
-function aCount(){const n=aSel.size;$('#aC').textContent=n+' selected';$('#aOK').disabled=!n;const v=aMode==='send'?'Send':'Add';$('#aOK').textContent=n?v+' ('+n+')':v}
+  if(!box.children.length)box.append(E('p','mut',aMode==='evo'?L('Every EvoLyric song is already here.','Semua lagu EvoLyric sudah ada di sini.'):'No songs.'))}
+function aCount(){const n=aSel.size;$('#aC').textContent=n+' selected';$('#aOK').disabled=!n;const v=aMode==='send'?'Send':aMode==='evo'?'Import':'Add';$('#aOK').textContent=n?v+' ('+n+')':v}
 /* v114: Create setlist. Choose where to pick from (All Songs or a category), select songs and press Add; go Back to pick from another place; Done puts the whole setlist, in order, into the queue (Next song). */
 let slList=[],slSel=new Set(),slView='root',slSrc=null,slQ='';
 const slSongs=()=>{const c=slSrc&&slSrc!=='all'?cats.find(x=>x.id===slSrc):null;return(c?c.ids.map(id=>songs.find(x=>x.id===id)).filter(Boolean):songs).slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'','id'))};
@@ -167,7 +168,7 @@ $('#slDone').onclick=()=>{const ids=[...new Set([...slList,...slSel])].filter(id
 function addOpen(){const cat=curCat();if(!cat)return;aMode='cat';aTo=null;aSel=new Set();$('#aT').textContent='Add Songs';$('#aq').value='';addItems();aCount();$('#addbox').classList.add('on')}
 $('#aq').oninput=addItems;$('#aX').onclick=()=>{aSel=new Set();$('#addbox').classList.remove('on')};
 $('#addbox').onclick=e=>{if(e.target.id==='addbox')$('#aX').onclick()};
-$('#aOK').onclick=()=>{if(aMode==='send')return sendBatch();const cat=curCat();if(!cat||!aSel.size)return;let n=0;
+$('#aOK').onclick=()=>{if(aMode==='send')return sendBatch();if(aMode==='evo')return ecImportDo();const cat=curCat();if(!cat||!aSel.size)return;let n=0;
   aSel.forEach(id=>{if(songs.some(s=>s.id===id)&&!cat.ids.includes(id)){cat.ids.push(id);n++}});
   save();aSel=new Set();$('#addbox').classList.remove('on');refresh();
   saveBad?note('Could not save changes',1):note(n+(n===1?' song':' songs')+' added to '+cat.name)};

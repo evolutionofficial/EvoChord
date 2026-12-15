@@ -93,7 +93,7 @@ test('Import: a ColorNote backup whose content is compressed (gzip JSON list) is
 test('Paste as new song: the clipboard note opens in the editor with its first line as the title',async()=>{
   const t=await open(),p=t.page;await t.ctx.grantPermissions(['clipboard-read','clipboard-write']);
   await p.evaluate(()=>navigator.clipboard.writeText('Hujan Reda Lagi\n[Verse]\nRintik turun pelan'));
-  await p.click('#fab');eq(await p.evaluate(()=>[...document.querySelectorAll('#fabm button')].map(b=>b.textContent.trim())),['New song','Create setlist','Import from file','Paste as new song'],'menu');
+  await p.click('#fab');eq(await p.evaluate(()=>[...document.querySelectorAll('#fabm button')].map(b=>b.textContent.trim())),['New song','Create setlist','Import from EvoLyric','Import from file','Paste as new song'],'menu');
   await p.click('#pst');await p.waitForTimeout(300);
   eq(await p.evaluate(()=>[$('#edit').classList.contains('on'),$('#et').value,$('#ta').value]),[true,'Hujan Reda Lagi','[Verse]\nRintik turun pelan'],'editor');await t.close()});
 test('Share target: the manifest declares it, and …/?title=&text= opens the shared note in the editor, then the address is cleaned',async()=>{

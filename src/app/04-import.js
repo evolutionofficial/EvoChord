@@ -14,13 +14,13 @@ function evoImport(x,cc){const parts=evoParts(x),now=Date.now();let n=0,skip=0;
   const have=new Set(songs.map(s=>normT(s.title)+'\u0000'+String(s.lyrics||'').trim()));
   parts.forEach((p,i)=>{const title=p.title||'Untitled',k=normT(title)+'\u0000'+p.lyrics.trim();if(have.has(k)){skip++;return}have.add(k);
     const ns={id:'s'+now.toString(36)+i+Math.random().toString(36).slice(2,5),title,artist:'',lyrics:p.lyrics,speed:5,font:defFont(),fav:false,cr:now+i,md:now+i};
-    songs.push(ns);if(cc)cc.ids.push(ns.id);n++});
+    songs.push(ecMark(ns));if(cc)cc.ids.push(ns.id);n++});
   return{n,skip}}
 const evoNote=r=>{const m=r.n+(r.n===1?' song':' songs')+' imported';note(r.skip?m+', '+r.skip+' already in your Library':m)};
 $('#file').onchange=async e=>{const fs=[...e.target.files];if(fs.length&&!fs.every(f=>/\.(txt|text)$/i.test(f.name))){e.target.value='';return fileIn(fs)}const cc=lib.v==='cat'&&curCat(),r={n:0,skip:0};let multi=false;
   for(const f of fs){const x=await f.text();
     if(EVONOTE.test(x)){const q=evoImport(x,cc);r.n+=q.n;r.skip+=q.skip;multi=true;continue}
-    const ns={id:'s'+Date.now()+Math.random().toString(36).slice(2,5),title:f.name.replace(/\.txt$/i,''),artist:'',lyrics:x,speed:5,font:defFont(),cr:Date.now()};songs.push(ns);if(cc)cc.ids.push(ns.id);r.n++}
+    const ns={id:'s'+Date.now()+Math.random().toString(36).slice(2,5),title:f.name.replace(/\.txt$/i,''),artist:'',lyrics:x,speed:5,font:defFont(),cr:Date.now()};songs.push(ecMark(ns));if(cc)cc.ids.push(ns.id);r.n++}
   save();refresh();e.target.value='';if(multi)evoNote(r);else toast('Impor selesai')};
 document.addEventListener('paste',e=>{
   if(!$('#list').classList.contains('on')||/INPUT|TEXTAREA/.test(e.target.tagName))return;
@@ -62,7 +62,7 @@ function ipDraw(){$('#ipT').textContent='Import';const o=$('#ipOpt'),box=$('#ipI
 function ipSave(){const now=Date.now(),cc=ip.cat&&cats.includes(ip.cat)?ip.cat:null;let n=0;const skip=ip.view.filter(x=>!x.on&&x.dup).length;
   ip.view.forEach((p,i)=>{if(!p.on)return;let ly=p.lyrics;if(ip.auto&&!ly.split('\n').some(secLbl)){try{const a=autoSec(ly);if(a)ly=a}catch(e){}}
     const ns={id:'s'+now.toString(36)+i+Math.random().toString(36).slice(2,5),title:p.title||'Untitled',artist:'',lyrics:ly,speed:5,font:defFont(),fav:false,cr:now+i,md:now+i};
-    songs.push(ns);if(cc)cc.ids.push(ns.id);n++});
+    songs.push(ecMark(ns));if(cc)cc.ids.push(ns.id);n++});
   save();refresh();$('#ipbox').classList.remove('on');ip=null;evoNote({n,skip});if(n)listIn&&listIn()}
 $('#ipOK').onclick=()=>{if(ip)ipSave()};$('#ipX').onclick=()=>{ip=null;$('#ipbox').classList.remove('on')};
 $('#ipbox').onclick=e=>{if(e.target.id==='ipbox')$('#ipX').onclick()};

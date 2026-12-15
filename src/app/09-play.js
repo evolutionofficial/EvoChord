@@ -143,7 +143,7 @@ function saveTemp(force){const t=cur;if(!isTemp(t))return null;
   if(!force&&nt&&songs.some(x=>normT(x.title)===nt&&(!na||!x.artist||normT(x.artist)===na))){
     ask('You already have this song','A song with this title is already in your Library. Save another copy?','Save a copy',()=>{if(cur===t)saveTemp(true)});return null}
   const now=Date.now(),s={id:'s'+now,title:t.title,artist:t.artist,key:'',lyrics:t.lyrics,colors:{},speed:t.speed,font:t.font,fav:false,cr:now,md:now};
-  songs.push(s);save();cur=s;recAdd(s.id);try{localStorage.setItem('evo.lastsong',s.id)}catch(e){}
+  songs.push(ecMark(s));save();cur=s;recAdd(s.id);try{localStorage.setItem('evo.lastsong',s.id)}catch(e){}
   $('#play').classList.remove('tmp','lrc');vsOpen(false);return s}
 /* Edit in Editor: the editor opens as for a new song with these lyrics. Saving there creates the library song; closing it
    (one tap – nothing has been changed yet) goes back to the temporary lyrics. */

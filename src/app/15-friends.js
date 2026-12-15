@@ -86,7 +86,7 @@ async function frSaveSong(m){let d=null;
   try{const{data,error}=await sb.rpc('get_inbox_item',{p_id:m.id});if(error||!data)throw 0;d=data}catch(e){note(navigator.onLine?'Could not open this delivery. Try again.':'You are offline',true);frRender();return}
   const arr=Array.isArray(d.songs)?d.songs:[d],t=Date.now();let n=0;
   arr.forEach((x,i)=>{if(!x||typeof x!=='object')return;const ns={id:'s'+(t+i)+Math.random().toString(36).slice(2,5),title:String(x.title||'Untitled'),artist:String(x.artist||''),lyrics:String(x.lyrics||''),speed:5,font:defFont(),cr:t+i,md:t+i};
-    if(x.key)ns.key=String(x.key);if(x.colors&&typeof x.colors==='object')ns.colors=x.colors;songs.push(ns);n++});
+    if(x.key)ns.key=String(x.key);if(x.colors&&typeof x.colors==='object')ns.colors=x.colors;songs.push(ecMark(ns));n++});
   if(!n){frRender();return}
   save();refresh();
   frCall('clear_inbox_song',{p_id:m.id},n===1?'Saved to your library':n+' songs saved to your library')}
@@ -109,7 +109,7 @@ async function catImport(m){let d=null;
     const t=Date.now(),ids=[];let made=0;
     rows.forEach((r,i)=>{if(r.ch==='skip')return;if(r.ch==='use'&&r.mine){ids.push(r.mine.id);return}
       const ns={id:'s'+(t+i)+Math.random().toString(36).slice(2,5),title:String(r.x.title||'Untitled'),artist:String(r.x.artist||''),lyrics:String(r.x.lyrics||''),speed:5,font:defFont(),cr:t+i,md:t+i};
-      if(r.x.key)ns.key=String(r.x.key);if(r.x.colors&&typeof r.x.colors==='object')ns.colors=r.x.colors;songs.push(ns);ids.push(ns.id);made++});
+      if(r.x.key)ns.key=String(r.x.key);if(r.x.colors&&typeof r.x.colors==='object')ns.colors=r.x.colors;songs.push(ecMark(ns));ids.push(ns.id);made++});
     if(!ids.length)return;cats.push({id:cid(),name:n,ids:[...new Set(ids)]});save();refresh();$('#imbox').classList.remove('on');
     frCall('clear_inbox_song',{p_id:m.id},'Category “'+n+'” saved')}}
 const SEND_MAX=300,songPayload=s=>({title:s.title||'',artist:s.artist||'',lyrics:s.lyrics||'',key:s.key||'',colors:s.colors||{}});

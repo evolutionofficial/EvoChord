@@ -8,7 +8,7 @@ const serve=()=>new Promise(r=>{server=http.createServer((q,res)=>{let f=path.jo
   fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);return res.end()}res.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});res.end(b)})}).listen(0,'127.0.0.1',()=>{URL='http://127.0.0.1:'+server.address().port+'/index.html';r()})});
 const LY='[Intro]\n(petik gitar)\n\n[Verse 1]\nLampu panggung mulai menyala\nRuangan hening menunggu kita\n\n[Chorus]\nPulang, pulang ke panggung\nTempat suaraku bertemu rumah\n\n[Vocal 1]\nAku di sini\n\n[Harmony]\nBerdua kita tinggi\n\n[Choir]\nPulang, pulang\n\n[Bridge]\nDan bila lampu padam\n\n[Outro]\nPulang';
 const SONGS=[['s1','Pulang ke Panggung','Nada Band','G'],['s2','Langit Malam','Nada Band','C'],['s3','Sore di Pelabuhan','Duo Akustik','D'],['s4','Hujan Reda','Duo Akustik','A'],['s5','Nyala Kecil','Trio Pop','E']];
-const seed=(over={})=>({songs:SONGS.map((s,i)=>({id:s[0],title:s[1],artist:s[2],key:s[3],lyrics:LY,speed:5,font:30,cr:1000+i,md:2000+i})),cats:[{id:'c1',name:'Latihan Jumat',ids:['s1','s3','s4']},{id:'c2',name:'Acara Nikahan',ids:['s2','s5']}],...over});
+const seed=(over={})=>({songs:SONGS.map((s,i)=>({id:s[0],title:s[1],artist:s[2],key:s[3],lyrics:LY,speed:5,font:30,cr:1000+i,md:2000+i,ec:1})),cats:[{id:'c1',name:'Latihan Jumat',ids:['s1','s3','s4']},{id:'c2',name:'Acara Nikahan',ids:['s2','s5']}],...over});
 let browser;
 async function open(o={}){
   if(!server)await serve();browser=browser||await chromium.launch(process.env.PW_EXE?{executablePath:process.env.PW_EXE}:{});

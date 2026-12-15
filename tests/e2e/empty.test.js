@@ -6,7 +6,7 @@ test('Empty start: a first visit has no songs and no categories (no demo song)',
   /* fresh storage, then reload: the app's own first-run state, without the test library */
   await p.evaluate(()=>{localStorage.clear();localStorage.setItem('evo.tour','1')});await p.reload();await p.waitForTimeout(700);
   eq(await p.evaluate(()=>[songs.length,cats.length,readLib(null).songs.length]),[0,0,0],'empty');
-  eq(await p.evaluate(()=>$('#items').textContent.trim()),'No songs.','empty Home');
+  eq(await p.evaluate(()=>$('#items').textContent.trim()),'No songs yet. Tap + and choose “Import from EvoLyric”, or add a new one.','empty Home');
   eq(t.errors,[],'no page errors');await t.close()});
 test('Empty start: an old untouched demo song is never uploaded to a new (empty) cloud account',async()=>{
   const t=await open(),p=t.page;
