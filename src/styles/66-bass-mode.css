@@ -1,0 +1,6 @@
+/* 66: Bass mode switch in the Key panel */
+#tpp .tpmodes{margin-top:6px}
+#tpp .tpbtn.tpbass{letter-spacing:.5px;font-size:11px}
+#tpp .tpbtn.tpbass.on{background:var(--acc);color:#15110e}
+/* small dot on the corner key button while Bass mode is on */
+#tpb.bassmode::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--acc)}

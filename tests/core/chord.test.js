@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseChord, isChord, transposeChord, transposeKey, prefersFlats, canPress, press, backspace } from '../../src/core/chord.js';
+import { bassNote, parseChord, isChord, transposeChord, transposeKey, prefersFlats, canPress, press, backspace } from '../../src/core/chord.js';
 
 describe('parseChord', () => {
   it('reads root, accidental, quality and bass', () => {
@@ -107,4 +107,14 @@ describe('Nashville numbers', () => {
     expect(['Am', 'C', 'Dm', 'E', 'F', 'G'].map((c) => toNashville(c, 'Am'))).toEqual(['1m', 'b3', '4m', '5', 'b6', 'b7']);
   });
   it('no key: unchanged', () => expect(toNashville('G', '')).toBe('G'));
+});
+
+describe('bassNote', () => {
+  it('gives the note after the slash, else the root', () => {
+    expect(['C/E', 'G/B', 'D/F#', 'C#m7/G#', 'Am7', 'F#m7b5', 'Bb', 'C', 'Bb/D'].map(bassNote))
+      .toEqual(['E', 'B', 'F#', 'G#', 'A', 'F#', 'Bb', 'C', 'D']);
+  });
+  it('leaves text that is not a chord alone', () => {
+    expect(bassNote('N.C.')).toBe('N.C.');
+  });
 });
