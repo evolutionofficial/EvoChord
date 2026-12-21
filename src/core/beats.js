@@ -62,9 +62,10 @@ export function barStartCell(bar, timeSig = '4/4') {
 /**
  * Short form of a beat row with its chords, the way chord sites write it: "C . C/E . | F . . . |".
  * One token per beat (a chord or "."); a chord on an "and" is added after its beat.
+ * A chord on an "and" that follows another token in its bar is marked half (two chords share one beat).
  * @param {string} line beat row
  * @param {(c:number)=>string|undefined} chordAt chord name at a character offset (cells start at even offsets)
- * @returns {{t:string, chord:boolean}[][]} tokens per bar
+ * @returns {{t:string, chord:boolean, half?:boolean}[][]} tokens per bar
  */
 export function compactBeatRow(line, chordAt) {
   const s = String(line ?? '');
@@ -77,7 +78,11 @@ export function compactBeatRow(line, chordAt) {
       const c = start + i * 2;
       if (c >= s.length - 1) break;
       const n = chordAt(c);
-      if (n) bar.push({ t: n, chord: true });
+      if (n) {
+        const tk = { t: n, chord: true };
+        if (s[c + 1] !== '•' && bar.length) tk.half = true;
+        bar.push(tk);
+      }
       else if (s[c + 1] === '•') bar.push({ t: '.', chord: false });
     }
     if (bar.length) out.push(bar);

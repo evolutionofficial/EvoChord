@@ -36,7 +36,9 @@ function chordBeatRow(d,items){if(d.querySelector('.bview'))return;
   const raw=E('span','braw');while(d.firstChild)raw.append(d.firstChild);
   const v=E('span','bview');
   bars.forEach((bar,i)=>{const b=E('span','bbar');
-    bar.forEach(tk=>{const x=E('span',tk.chord?'bc':'bd');x.dataset.t=tk.t;b.append(x)});
+    bar.forEach(tk=>{const x=E('span',tk.chord?'bc':'bd');x.dataset.t=tk.t;
+      if(tk.half){b.lastElementChild.classList.add('bjn');const j=E('span','bj');j.dataset.t='-';b.append(j)}
+      b.append(x)});
     const bl=E('span','bl');bl.dataset.t='|';b.append(bl);v.append(b);if(i<bars.length-1)v.append(document.createElement('wbr'))});
   d.append(raw,v);d.classList.add('bshort')}
 
