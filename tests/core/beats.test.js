@@ -58,6 +58,21 @@ describe('compactBeatRow', () => {
     expect(show(compactBeatRow(makeBeatLine(1), at({ 0: 'Em', 8: 'Dm', 12: 'G' })))).toBe('Em . Dm G');
     expect(show(compactBeatRow(makeBeatLine(1), at({ 0: 'C', 2: 'G' })))).toBe('C G . . .');
   });
+  it('marks a chord on an "and" after a beat chord as half', () => {
+    const toks = compactBeatRow(makeBeatLine(1), at({ 0: 'C', 2: 'G' }))[0];
+    expect('half' in toks[0]).toBe(false);
+    expect(toks[1].half).toBe(true);
+  });
+  it('has no half key on beat-only chords', () => {
+    const toks = compactBeatRow(makeBeatLine(2), at({ 0: 'C', 8: 'C/E', 16: 'F' })).flat();
+    expect(toks.length).toBeGreaterThan(0);
+    expect(toks.every((tk) => 'half' in tk === false)).toBe(true);
+  });
+  it('a chord on an "and" with a dot before it is half', () => {
+    const toks = compactBeatRow(makeBeatLine(1), at({ 2: 'G' }))[0];
+    expect(toks[0]).toEqual({ t: '.', chord: false });
+    expect(toks[1]).toEqual({ t: 'G', chord: true, half: true });
+  });
   it('3/4 and 6/8', () => {
     expect(show(compactBeatRow(makeBeatLine(1, '3/4'), at({ 0: 'D' })))).toBe('D . .');
     expect(show(compactBeatRow(makeBeatLine(1, '6/8'), at({ 0: 'D', 6: 'A' })))).toBe('D A');
