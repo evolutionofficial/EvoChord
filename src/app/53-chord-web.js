@@ -95,6 +95,7 @@ function vsOpen(on){const p=$('#vsp'),b=$('#vsb');if(!p)return;if(on==null)on=!p
 function textIn(x,pre){x=String(x||'');if(!x.trim())return false;if(restoreBackup(x))return true;
   if(EVONOTE.test(x)){const r=evoImport(x,lib.v==='cat'&&curCat());save();refresh();evoNote(r);return true}
   if(chordUrlIn(x)){chordIn(x,'');return true}
+  if(EvoCore.nash.looksLikeNashville(x)){const n=EvoCore.nash.parseNashvilleSheet(x);openEdit(null,n.lyrics,n.title||'',null,pre||[]);ed.chords=n.chords;ed.chLyr=ta.value;if([...$('#ek').options].some(o=>o.value===n.key))$('#ek').value=n.key;return true}
   const s=EvoCore.sheet.parseChordSheet(x);
   if(s.chords.length>=2){openEdit(null,s.lyrics,s.title||'',null,pre||[]);ed.chords=s.chords;ed.chLyr=ta.value;
     if(s.key&&[...$('#ek').options].some(o=>o.value===s.key))$('#ek').value=s.key;return true}
