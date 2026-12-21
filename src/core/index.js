@@ -9,3 +9,4 @@ export * as layer from './layer.js';
 export * as smart from './smart.js';
 export * as ug from './ugsheet.js';
 export * as links from './links.js';
+export * as nash from './nashsheet.js';
