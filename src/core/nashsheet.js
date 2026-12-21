@@ -9,7 +9,7 @@ import { makeBeatLine } from './beats.js';
 const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
 /** Quality of a number with no M or m letter (scale degrees 1-7 of the major scale). */
-export const DEGREE_QUALITY = { 1: '', 2: 'm', 3: 'm', 4: '', 5: '', 6: 'm', 7: 'dim' };
+export const DEGREE_QUALITY = { 1: '', 2: 'm', 3: 'm', 4: '', 5: '', 6: 'm', 7: '' };
 
 const CHORD_RE = /^([#b]?)([1-7])([Mm]?)(?:\/([#b]?)([1-7]))?/;
 const ANNOTATION_RE = /^[A-Za-z]+$/;

@@ -73,17 +73,17 @@ describe('Nashville notes: example sheet', () => {
 
 describe('Nashville notes: chord names', () => {
   it('uses the default quality of each degree, and M/m when written', () => {
-    expect(DEGREE_QUALITY[7]).toBe('dim');
+    expect(DEGREE_QUALITY[7]).toBe('');
     expect(namesOf('3M')).toEqual(['E']);
     expect(namesOf('3')).toEqual(['Em']);
     expect(namesOf('5m')).toEqual(['Gm']);
-    expect(namesOf('7')).toEqual(['Bdim']);
+    expect(namesOf('7')).toEqual(['B']);
   });
   it('reads slashes, accidentals and holds by slot', () => {
     expect(namesOf('1/4')).toEqual(['C/F']);
     expect(namesOf('1.1/4.')).toEqual(['C', 'C/F']);
     expect(namesOf('2.5#5')).toEqual(['Dm', 'G', 'G#']);
-    expect(namesOf('1/5.67')).toEqual(['C/G', 'Am', 'Bdim']);
+    expect(namesOf('1/5.67')).toEqual(['C/G', 'Am', 'B']);
   });
 });
 
