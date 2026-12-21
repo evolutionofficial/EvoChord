@@ -2,7 +2,8 @@
 //
 // Input: a title line, then label lines ("Intro key sax", "Reff") and bar lines ("4.5. 3.6. 2.5#5 5...").
 // One bar token is one 4/4 bar. Its slots are split by "." (hold) or a chord number 1-7 with an optional
-// accidental, M/m, and /bass. The key is always C. Pure string code, no DOM.
+// accidental, M/m, and /bass. A "-" inside a slot joins a second chord on the "and" (half beat) of that beat,
+// e.g. "6-1". The key is always C. Pure string code, no DOM.
 
 import { makeBeatLine } from './beats.js';
 
@@ -25,20 +26,33 @@ function chordName([, acc, deg, letter, bacc, bdeg]) {
   return noteName(acc, deg) + quality + bass;
 }
 
-/** Slots of one bar token (a chord name, or null for a hold), or null if the token is not a bar. */
+/** One part at the start of s: "." (hold, name null) or a chord. Returns [name, length], or null. */
+function parsePart(s) {
+  if (s[0] === '.') return [null, 1];
+  const m = CHORD_RE.exec(s);
+  return m ? [chordName(m), m[0].length] : null;
+}
+
+/**
+ * Slots of one bar token. Each slot is [first, second]: chord names or null (a hold).
+ * second is null unless the slot has "-" (half beat), e.g. "6-1" -> [[Am, C]].
+ * Returns null if the token is not a bar.
+ */
 function parseBar(tok) {
   const slots = [];
   let i = 0;
   while (i < tok.length) {
-    if (tok[i] === '.') {
-      slots.push(null);
-      i++;
-      continue;
+    const first = parsePart(tok.slice(i));
+    if (!first) return null;
+    i += first[1];
+    let second = null;
+    if (tok[i] === '-') {
+      const p = parsePart(tok.slice(i + 1)); // a "-" needs a part after it
+      if (!p) return null;
+      second = p[0];
+      i += 1 + p[1];
     }
-    const m = CHORD_RE.exec(tok.slice(i));
-    if (!m) return null;
-    slots.push(chordName(m));
-    i += m[0].length;
+    slots.push([first[0], second]);
   }
   return slots.length ? slots : null;
 }
@@ -94,8 +108,11 @@ export function parseNashvilleSheet(text) {
       const l = out.length;
       out.push(makeBeatLine(row.length));
       row.forEach((bar, k) =>
-        bar.slots.forEach((name, b) => {
-          if (name && b < 4) chords.push({ l, c: 16 * k + 4 * b, n: name });
+        bar.slots.forEach(([first, second], b) => {
+          if (b >= 4) return;
+          // the "and" of a beat is the next cell, 2 chars after the beat
+          if (first) chords.push({ l, c: 16 * k + 4 * b, n: first });
+          if (second) chords.push({ l, c: 16 * k + 4 * b + 2, n: second });
         }),
       );
       for (const bar of row) if (bar.slots.length !== 4) out.push(`{n:Cek bar ${bar.no}: ${bar.tok}}`);
