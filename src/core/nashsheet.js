@@ -46,6 +46,8 @@ function parseBar(tok) {
 /** 'bar' (with its tokens) or 'label', by the card's rules: every token is a bar or a word, and one is a bar. */
 function classify(line) {
   const toks = line.split(/\s+/).filter(Boolean);
+  // a line that starts with a word is a label ("Verse 2"); words are annotations only after the first bar ("... off ...")
+  if (!toks.length || !parseBar(toks[0])) return { kind: 'label' };
   let bars = 0;
   for (const t of toks) {
     if (parseBar(t)) bars++;

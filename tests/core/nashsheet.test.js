@@ -126,3 +126,14 @@ describe('looksLikeNashville', () => {
     expect(looksLikeNashville('Intro : C G Am F\n\nC    G\nhalo')).toBe(false);
   });
 });
+
+describe('labels that end in a number', () => {
+  it('reads "Verse 2" as a section, not as a bar line', () => {
+    const r = parseNashvilleSheet('Lagu\nVerse 2\n1... 2... 3... 4...\nReff 3\n5... 1... 4... 1...');
+    const lines = r.lyrics.split('\n');
+    expect(lines).toContain('[Verse 2]');
+    expect(lines).toContain('[Reff 3]');
+    expect(lines.some((l) => l.startsWith('{n:Verse'))).toBe(false);
+    expect(r.chords.length).toBe(8);
+  });
+});
