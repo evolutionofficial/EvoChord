@@ -127,6 +127,57 @@ describe('looksLikeNashville', () => {
   });
 });
 
+describe('Nashville notes: "-" joins two chords in one beat', () => {
+  it('puts the first chord on the beat and the second on the "and" (+2 chars)', () => {
+    const r = parseNashvilleSheet('Title\nSec\n1..6-1');
+    expect(r.lyrics.split('\n')).toEqual(['[Sec]', makeBeatLine(1)]);
+    expect(r.chords).toEqual([
+      { l: 1, c: 0, n: 'C' },
+      { l: 1, c: 12, n: 'Am' },
+      { l: 1, c: 14, n: 'C' },
+    ]);
+  });
+  it('gives only the "and" chord when the first part is a hold', () => {
+    const r = parseNashvilleSheet('Title\nSec\n.-1');
+    expect(r.chords).toEqual([{ l: 1, c: 2, n: 'C' }]);
+  });
+  it('joins a minor chord and a hold: 5m-1.. is Gm on the beat, C on the "and"', () => {
+    const r = parseNashvilleSheet('Title\nSec\n5m-1..');
+    expect(r.chords).toEqual([
+      { l: 1, c: 0, n: 'Gm' },
+      { l: 1, c: 2, n: 'C' },
+    ]);
+  });
+  it('does not count a "-" as a slot, so a dash bar with 4 slots is not flagged', () => {
+    const lines = parseNashvilleSheet('Title\nSec\n1..6-1').lyrics.split('\n');
+    expect(lines.some((l) => l.startsWith('{n:Cek'))).toBe(false);
+  });
+  it('rejects "6-", "-1" and "1-2-3" as bars', () => {
+    expect(namesOf('6-')).toEqual([]);
+    expect(namesOf('-1')).toEqual([]);
+    expect(namesOf('1-2-3')).toEqual([]);
+  });
+  it('does not turn "1... 6-" into a bar line or make an Am chord', () => {
+    const r = parseNashvilleSheet('Lagu\nIntro\n1... 6-\n1... 1... ');
+    expect(r.chords.some((c) => c.n === 'Am')).toBe(false);
+    expect(r.lyrics.split('\n')).toContain('[1... 6-]');
+    // only one real bar here ("6-" is not one), so it is not Nashville notes
+    expect(looksLikeNashville('Lagu\nIntro\n1... 6-\n1... 1... ')).toBe(false);
+  });
+  it('reads the real line after a label as 8 bars in one beat row', () => {
+    const text = 'Lagu\nReff dangdut\n1... 3M... 6... 5m.1. 4.5. 3.6. 2.5. 1..6-1';
+    const r = parseNashvilleSheet(text);
+    const lines = r.lyrics.split('\n');
+    expect(lines).toEqual(['[Reff dangdut]', makeBeatLine(8)]);
+    expect(lines.some((l) => l.startsWith('{n:1... 3M'))).toBe(false);
+    expect(r.chords.filter((c) => c.c === 112 || c.c === 124 || c.c === 126)).toEqual([
+      { l: 1, c: 112, n: 'C' },
+      { l: 1, c: 124, n: 'Am' },
+      { l: 1, c: 126, n: 'C' },
+    ]);
+  });
+});
+
 describe('labels that end in a number', () => {
   it('reads "Verse 2" as a section, not as a bar line', () => {
     const r = parseNashvilleSheet('Lagu\nVerse 2\n1... 2... 3... 4...\nReff 3\n5... 1... 4... 1...');
